@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060f" />
+  <title>送宝宝的圣诞树 🎄</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
+    body { font-family: "Noto Serif SC", "Songti SC", STSong, Georgia, serif; color: #f3e9d2; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #05060f; }
+    .xm-back {
+      position: fixed; z-index: 5; left: max(12px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+      padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(243, 233, 210, .45);
+      background: rgba(5, 6, 15, .55); color: #f3e9d2; font: inherit; font-size: 13px; letter-spacing: .12em;
+      text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .xm-intro {
+      position: fixed; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 40%, #141a3a 0%, #05060f 70%);
+      transition: opacity 1.2s ease, visibility 1.2s;
+    }
+    .xm-intro.gone { opacity: 0; visibility: hidden; }
+    .xm-intro small { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; letter-spacing: .3em; color: #d9bd88; }
+    .xm-intro h1 { margin: 0; font-weight: 500; font-size: clamp(26px, 7vw, 40px); letter-spacing: .16em; }
+    .xm-intro p { margin: 0; max-width: 22em; line-height: 2; font-size: clamp(15px, 4.2vw, 18px); color: #d8d3e8; }
+    .xm-intro button {
+      margin-top: 10px; padding: 11px 30px; border-radius: 999px; border: 1px solid #d9bd88; background: transparent;
+      color: #f3dfae; font: inherit; font-size: 15px; letter-spacing: .2em; cursor: pointer;
+    }
+    .xm-credit {
+      position: fixed; z-index: 5; right: max(10px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+      font-size: 11px; color: rgba(243, 233, 210, .55); text-decoration: none;
+    }
+    .xm-fail { position: fixed; z-index: 4; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; line-height: 2; }
+    .xm-fail a { color: #f3dfae; }
+  </style>
+</head>
+<body>
+  <div class="xm-fail" id="fail">
+    <p>圣诞树还在路上……<br />网络不太好的话，可以 <a href="https://zwxll.github.io/galaxy-christmas-tree/" target="_blank" rel="noopener">直接打开这棵树</a></p>
+  </div>
+  <iframe id="tree" title="星河粒子圣诞树" allow="camera; autoplay; fullscreen" allowfullscreen></iframe>
+
+  <section class="xm-intro" id="intro">
+    <small>Merry Christmas</small>
+    <h1>送宝宝的圣诞树 🎄</h1>
+    <p>秋秋，今年的第一场雪还没来，<br />我先给你种了一棵会发光的树。<br />愿你被星光围着，被我宠着。</p>
+    <button type="button" id="go">点亮它 ✨</button>
+  </section>
+
+  <a class="xm-back" href="../index.html">🏠 回小站</a>
+  <a class="xm-credit" href="https://github.com/zwxll/galaxy-christmas-tree" target="_blank" rel="noopener">圣诞树 by zwxll</a>
+
+  <script>
+    (function () {
+      var SRC = "https://zwxll.github.io/galaxy-christmas-tree/";
+      var tree = document.getElementById("tree");
+      var intro = document.getElementById("intro");
+      var loaded = false;
+      tree.addEventListener("load", function () { loaded = true; });
+      document.getElementById("go").addEventListener("click", function () {
+        tree.src = SRC;
+        intro.classList.add("gone");
+        setTimeout(function () { if (!loaded) document.getElementById("fail").style.display = "flex"; }, 15000);
+      });
+    })();
+  </script>
+</body>
+</html>
