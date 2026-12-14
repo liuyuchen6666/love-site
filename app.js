@@ -6,6 +6,7 @@
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const today = () => new Date().toLocaleDateString("sv-SE");
   const parseDate = (s) => new Date(String(s).replace("T", " ").replace(/-/g, "/"));
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function toast(text, ms = 2200) {
     const t = $("toast");
@@ -253,11 +254,58 @@
   let startTime = Date.now();
   let metTime = null;
   const applyBlur = (px) => ($("heroBg").style.filter = px > 0 ? `blur(${px}px)` : "none");
+  // 使用本地时间；手动切换只在当前页面有效，刷新后恢复自动。
+  let skyOverride = "";
+  let homeDay = "";
+  const skies = { morning: "晨光", day: "晴昼", dusk: "晚霞", night: "月夜" };
+  function skyAt(now) {
+    const hour = now.getHours();
+    return hour < 5 || hour >= 20 ? "night" : hour < 11 ? "morning" : hour < 17 ? "day" : "dusk";
+  }
+  function updateSky(now) {
+    const automatic = skyAt(now);
+    const sky = skyOverride || automatic;
+    const md = mdOf(now);
+    const festival = md === "12-25" ? "圣诞快乐" : md === "01-01" ? "新年快乐"
+      : ["02-14", "05-20", QIXI[now.getFullYear()]].includes(md) ? "节日快乐" : "";
+    const greeting = { morning: "早上好", day: "午安", dusk: "傍晚好", night: "晚上好" }[automatic];
+    $("greeting").textContent = `${festival || greeting} · ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+    $("hero").dataset.sky = sky;
+    $("skyIcon").setAttribute("href", sky === "night" ? "#i-moon" : "#i-sun");
+    const hint = `${skyOverride ? "手动" : "自动"} · ${skies[sky]}，点击切换天空`;
+    $("skyToggle").title = hint;
+    $("skyToggle").setAttribute("aria-label", hint);
+    const kind = md.startsWith("12-") ? "snow" : festival === "节日快乐" ? "petal" : sky === "night" ? "stars" : "";
+    const weather = $("weather");
+    if (weather.dataset.kind === kind) return;
+    weather.dataset.kind = kind;
+    weather.replaceChildren();
+    for (let i = 0; i < (kind ? 54 : 0); i++) {
+      const dot = document.createElement("i");
+      dot.style.left = `${Math.random() * 103}%`;
+      dot.style.setProperty("--rest", `${Math.random() * (kind === "stars" ? 52 : 98)}%`);
+      dot.style.setProperty("--size", `${1 + Math.random() * 3}px`);
+      dot.style.animationDelay = `${-Math.random() * 20}s`;
+      dot.style.animationDuration = `${(kind === "stars" ? 2 : 9) + Math.random() * 7}s`;
+      weather.append(dot);
+    }
+  }
+  $("skyToggle").addEventListener("click", () => {
+    const now = new Date();
+    const names = Object.keys(skies);
+    const next = names[(names.indexOf($("hero").dataset.sky) + 1) % names.length];
+    skyOverride = next === skyAt(now) ? "" : next;
+    updateSky(now);
+    toast(skyOverride ? skies[skyOverride] : "已恢复自动切换", 1200);
+  });
   function renderHeader() {
     const s = site();
     document.title = C.siteTitle;
-    $("siteName").textContent = C.siteTitle;
-    $("heroBg").style.backgroundImage = `url("${s.background}")`;
+    const title = C.siteTitle.match(/^(.+?) and (.+?)'s Home/);
+    $("siteName").innerHTML = title ? `${esc(title[1])} <em>&amp;</em> ${esc(title[2])}` : esc(C.siteTitle);
+    const custom = !!s.background && s.background !== "images/bg.svg";
+    $("hero").classList.toggle("photo", custom);
+    $("heroBg").style.backgroundImage = custom ? `url("${s.background}")` : "none";
     applyBlur(s.bgBlur);
     $("boyAvatar").src = s.boyAvatar;
     $("boyName").textContent = s.boyName;
@@ -275,9 +323,9 @@
   function fillCounter(prefix, from) {
     const diff = Math.max(0, Math.floor((Date.now() - from) / 1000));
     $(prefix + "d").textContent = Math.floor(diff / 86400);
-    $(prefix + "h").textContent = Math.floor((diff % 86400) / 3600);
-    $(prefix + "m").textContent = Math.floor((diff % 3600) / 60);
-    $(prefix + "s").textContent = diff % 60;
+    $(prefix + "h").textContent = pad2(Math.floor((diff % 86400) / 3600));
+    $(prefix + "m").textContent = pad2(Math.floor((diff % 3600) / 60));
+    $(prefix + "s").textContent = pad2(diff % 60);
   }
   function tick() {
     fillCounter("", startTime);
@@ -1031,6 +1079,9 @@
   }
   let celebrated = false;
   function renderAnniv() {
+    const now = new Date();
+    homeDay = ymd(now);
+    updateSky(now);
     const list = anniversaries();
     const todays = list.filter((e) => e.days === 0);
     $("annivToday").hidden = !todays.length;
@@ -1048,11 +1099,27 @@
     } catch (e) {
       console.warn("birthday effect failed", e);
     }
-    if (todays.length && !celebrated && dataLoaded && !bdayNow) {
+    const christmas = now.getMonth() === 11;
+    $("gifts").classList.toggle("archived", !christmas && !bdayNow);
+    $("xmasCard").hidden = bdayNow && !christmas;
+    if (todays.length && !celebrated && dataLoaded && !bdayNow && !reducedMotion.matches) {
       celebrated = true;
       setTimeout(() => fireworks(6000), 600);
     }
   }
+  function refreshDay() {
+    const now = new Date();
+    if (homeDay !== ymd(now)) {
+      celebrated = false;
+      renderAnniv();
+      renderStory();
+      renderPlans();
+    } else updateSky(now);
+  }
+  setInterval(refreshDay, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshDay();
+  });
   function renderBirthday() {
     const bday = girlBirthdayInfo();
     const bdayNow = !!(bday && bday.active);
@@ -1653,8 +1720,8 @@
     const placePhotos = d.places.flatMap((p) => (p.photos || []).map((ph) => ({ thumb: ph.thumb || ph.src, src: ph.src, caption: p.name })));
     const pics = [...photos.map((p) => ({ thumb: p.thumb || p.src, src: p.src, caption: p.caption || p.place || "" })), ...placePhotos].slice(0, 6);
     const total = d.photos.length + placePhotos.length;
-    return `<article class="story-node ${d.marks.length ? "mark" : ""}">
-      <time>${date.replace(/-/g, ".")}</time>
+    return `<article class="story-node ${d.marks.length ? "mark" : ""}" id="day-${esc(date)}" tabindex="-1">
+      <time>${esc(date.replace(/-/g, "."))}</time>
       ${d.marks.map((t) => `<p class="story-mark">${esc(t)}</p>`).join("")}
       ${d.moments.map((x) => `<div class="story-text"><p>${esc(x.text)}</p>${x.image ? `<img src="${esc(x.image)}" data-caption="${esc(x.text)}" loading="lazy" alt="">` : ""}</div>`).join("")}
       ${placeNotes.join("")}
@@ -1663,6 +1730,37 @@
       ${chips.length ? `<div class="story-chips">${chips.join("")}</div>` : ""}
     </article>`;
   }
+  // 只从已有的时间线选取回忆，没有往年同日时按天轮换旧照片或日记。
+  function renderMemory(groups) {
+    const dates = [...groups.keys()].filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < homeDay).sort();
+    const sameDay = dates.filter((day) => day.slice(5) === homeDay.slice(5));
+    const pool = sameDay.length ? sameDay : dates.filter((day) => {
+      const d = groups.get(day);
+      return d.moments.length || d.photos.length || d.places.length;
+    });
+    $("memory").hidden = !pool.length;
+    if (!pool.length) return;
+    const date = pool[Math.floor(Date.parse(homeDay) / DAY) % pool.length];
+    const d = groups.get(date);
+    const photo = d.photos[0] || d.places.find((p) => p.photos?.length)?.photos[0];
+    const src = photo?.thumb || photo?.src || d.moments.find((m) => m.image)?.image;
+    $("memoryLabel").textContent = sameDay.length ? "那年今日" : "时光拾页";
+    $("memoryDate").dateTime = date;
+    $("memoryDate").textContent = date.replace(/-/g, " · ");
+    $("memoryText").textContent = d.marks[0] || d.moments[0]?.text || photo?.caption || d.places[0]?.note ||
+      d.places[0]?.name || photo?.place || `那天，我们留下了 ${d.photos.length} 张照片。`;
+    $("memoryPhoto").hidden = !src;
+    if (src) $("memoryPhoto").src = src;
+  }
+  $("memoryPhoto").addEventListener("error", () => { $("memoryPhoto").hidden = true; });
+  $("memory").addEventListener("click", () => {
+    const node = $("day-" + $("memoryDate").dateTime);
+    if (!node) return;
+    node.closest("details").open = true;
+    $("story").classList.add("in");
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: "start" });
+  });
   function renderStory() {
     const box = $("storyBox");
     if (!dataLoaded) {
@@ -1670,6 +1768,7 @@
       return;
     }
     const groups = storyGroups();
+    renderMemory(groups);
     let count = 0;
     groups.forEach((d) => (count += d.moments.length + d.photos.length + d.places.length));
     $("storyCount").textContent = count ? `${count} 段回忆` : "";
@@ -1965,12 +2064,83 @@
   const closeModal = (id) => $(id).classList.remove("show");
   document.querySelectorAll(".modal").forEach((m) =>
     m.addEventListener("click", (e) => {
-      if (e.target === m || e.target.hasAttribute("data-close")) m.classList.remove("show");
+      if (e.target === m || e.target.hasAttribute("data-close")) {
+        if (m.id === "loginModal") pendingSection = "";
+        m.classList.remove("show");
+      }
     })
   );
 
   if (!C.editable) $("editBar").remove();
+  let pendingSection = "";
+  function visitEditor() {
+    if (!pendingSection) return;
+    const target = $(pendingSection);
+    pendingSection = "";
+    target.classList.add("in");
+    target.scrollIntoView({ block: "start" });
+  }
+  // 手机快捷入口复用原来的编辑栏、登录逻辑和表单，不新增存储路径。
+  const mobile = matchMedia("(max-width: 760px)");
+  const sheet = $("homeSheet");
+  $("quickAdd").hidden = !C.editable;
+  function showSheet(quick) {
+    $("sheetHeading").textContent = quick ? "记录这一刻" : "我们的小家";
+    $("sheetTools").hidden = quick;
+    $("sheetLinks").replaceChildren();
+    const actions = { moments: "写日记", album: "传照片", footprints: "记足迹", plans: "添计划" };
+    for (const link of $("sections").querySelectorAll("a")) {
+      const key = link.hash.slice(1);
+      if (quick && !actions[key]) continue;
+      const entry = link.cloneNode(true);
+      if (quick) {
+        entry.replaceChildren(entry.querySelector("svg"), actions[key]);
+        entry.addEventListener("click", (e) => {
+          e.preventDefault();
+          sheet.close();
+          if (!dataLoaded) return toast("小家还在加载，请稍后再试");
+          pendingSection = key;
+          if (!store.canEdit()) return openModal("loginModal");
+          if (!document.body.classList.contains("editing")) setEditing(true);
+          visitEditor();
+        });
+      } else entry.addEventListener("click", () => sheet.close());
+      $("sheetLinks").append(entry);
+    }
+    if (!quick && $("editBar")) $("sheetTools").append($("editBar"));
+    sheet.showModal();
+  }
+  $("quickAdd").addEventListener("click", () => showSheet(true));
+  $("moreBtn").addEventListener("click", () => showSheet(false));
+  $("closeSheet").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) sheet.close();
+  });
+  sheet.addEventListener("close", () => {
+    if ($("sheetTools").contains($("editBar"))) sheet.after($("editBar"));
+  });
+  $("sheetTools").addEventListener("click", (e) => {
+    if (e.target.closest("button, input")) sheet.close();
+  });
+  mobile.addEventListener("change", () => { if (sheet.open) sheet.close(); });
+  const pages = [...document.querySelectorAll("main > .page")];
+  function updateMobileNav() {
+    if (!mobile.matches) return;
+    const page = pages.filter((el) => el.getBoundingClientRect().top <= innerHeight * .35).pop();
+    const id = page?.id || "hero";
+    if ($("mobileNav").dataset.active === id) return;
+    $("mobileNav").dataset.active = id;
+    for (const link of $("mobileNav").querySelectorAll("a")) {
+      if (link.hash === "#" + id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    $("moreBtn").classList.toggle("active", !["hero", "story", "album"].includes(id));
+  }
+  addEventListener("scroll", updateMobileNav, { passive: true });
+  addEventListener("resize", updateMobileNav);
+  updateMobileNav();
   $("editToggle")?.addEventListener("click", () => {
+    pendingSection = "";
     if (document.body.classList.contains("editing")) return setEditing(false);
     if (!store.canEdit()) return openModal("loginModal");
     setEditing(true);
@@ -1982,6 +2152,7 @@
       closeModal("loginModal");
       $("loginPassword").value = "";
       setEditing(true);
+      visitEditor();
       loadNotes();
       toast("登录成功");
     })
@@ -2344,7 +2515,7 @@
   // ---------- 滚动淡入 ----------
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => en.isIntersecting && (en.target.classList.add("in"), io.unobserve(en.target)));
-  }, { threshold: 0.1 });
+  }, { threshold: 0 });
   document.querySelectorAll(".fade").forEach((el) => io.observe(el));
 
   // ---------- 添加到手机桌面 ----------
@@ -2393,6 +2564,7 @@
   resize();
   addEventListener("resize", resize);
   addEventListener("click", (e) => {
+    if (reducedMotion.matches) return;
     if (e.target.closest("button, input, textarea, select, label, a, .modal, .map, .place-picker")) return;
     for (let i = 0; i < 4; i++) {
       hearts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 2 - 0.8, life: 1, size: 10 + Math.random() * 8, c: i % 2 ? "#b39158" : "#6b2232" });

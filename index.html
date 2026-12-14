@@ -16,11 +16,16 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="birthday.css" />
   <link rel="stylesheet" href="reader.css" />
+  <link rel="stylesheet" href="home.css" />
 </head>
 <body>
   <canvas id="hearts"></canvas>
 
   <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><path d="M18 3v6m-3-3h6"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
@@ -34,44 +39,54 @@
 
   <header class="hero" id="hero">
     <div class="hero-bg" id="heroBg"></div>
+    <div class="landscape" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="mountains"></div>
+      <div class="weather" id="weather"></div>
+    </div>
     <div class="hero-mask"></div>
+    <div class="masthead">
+      <a href="#hero" class="wordmark">
+        <svg viewBox="0 0 55 38" aria-hidden="true"><path d="M1 31C20 32 44 5 27 3 15 2 19 25 32 32 63 6 39 1 32 17 19-3 3 9 17 22 27 31 41 34 54 30"/></svg>
+        Our Home
+      </a>
+      <div class="sky-control">
+        <span id="greeting"></span>
+        <button id="skyToggle" type="button" title="切换天空" aria-label="切换天空"><svg><use id="skyIcon" href="#i-sun"/></svg></button>
+      </div>
+    </div>
     <h1 class="site-name" id="siteName"></h1>
-    <div class="couple glass">
+    <p class="slogan" id="slogan"></p>
+    <div class="couple">
       <div class="person">
         <img id="boyAvatar" alt="" />
         <span id="boyName"></span>
       </div>
-      <svg class="beat"><use href="#i-heart" /></svg>
+      <svg class="beat" viewBox="0 0 90 40" aria-hidden="true"><path d="M1 23Q14 16 33 22M57 22Q76 16 89 23"/><path d="M45 32C35 21 26 16 32 10 36 6 42 9 45 14 48 9 54 6 58 10 64 16 55 21 45 32Z"/></svg>
       <div class="person">
         <img id="girlAvatar" alt="" />
         <span id="girlName"></span>
       </div>
     </div>
-    <p class="slogan" id="slogan"></p>
   </header>
 
   <main>
-    <section class="bday-card card fade" id="bdayCard" hidden>
-      <p class="eyebrow">Happy Birthday</p>
-      <h2 id="bdayTitle"></h2>
-      <p id="bdayText"></p>
-      <div class="bday-card-btns">
-        <button type="button" id="bdayLetter">✉ 去看我写给你的信</button>
-        <button type="button" id="bdayReplay">🎂 打开生日祝福</button>
+    <section class="timer card">
+      <div class="clock">
+        <p class="eyebrow">Together for</p>
+        <h2>我们已经在一起</h2>
+        <div class="counter">
+          <div><b id="d">0</b><small>天</small></div>
+          <div><b id="h">0</b><small>时</small></div>
+          <div><b id="m">0</b><small>分</small></div>
+          <div><b id="s">0</b><small>秒</small></div>
+        </div>
+        <p class="since" id="since"></p>
+        <div class="met" id="met" hidden>
+          <p class="met-line">我们相识已经 <b id="metd">0</b> 天 <b id="meth">0</b> 时 <b id="metm">0</b> 分 <b id="mets">0</b> 秒</p>
+          <p class="since" id="metSince"></p>
+        </div>
       </div>
-    </section>
-
-    <a class="card trip-card xmas-card fade" href="xmas/index.html">
-      <span class="xmas-thumb" aria-hidden="true">🎄</span>
-      <span class="trip-info">
-        <small>Merry Christmas</small>
-        <b>送宝宝的圣诞树</b>
-        <em>一棵会发光的星河粒子圣诞树</em>
-        <i>点开点亮它 →</i>
-      </span>
-    </a>
-
-    <section class="timer card fade">
       <div class="chibi" id="chibi">
         <div class="chibi-bubble" id="chibiBubble"><p></p><small></small></div>
         <div class="chibi-stage" id="chibiStage"></div>
@@ -83,25 +98,11 @@
           <button type="button" data-act="heart">比心</button>
         </div>
       </div>
-      <p class="eyebrow">Together For</p>
-      <h2>我们已经在一起</h2>
-      <div class="counter">
-        <div><b id="d">0</b><small>天</small></div>
-        <div><b id="h">0</b><small>时</small></div>
-        <div><b id="m">0</b><small>分</small></div>
-        <div><b id="s">0</b><small>秒</small></div>
-      </div>
-      <p class="since" id="since"></p>
-      <div class="met" id="met" hidden>
-        <p class="eyebrow">Since We Met</p>
-        <p class="met-line">我们相识已经 <b id="metd">0</b> 天 <b id="meth">0</b> 时 <b id="metm">0</b> 分 <b id="mets">0</b> 秒</p>
-        <p class="since" id="metSince"></p>
-      </div>
     </section>
 
     <section class="anniv card fade" id="anniv">
       <button type="button" class="anniv-head" id="annivToggle" aria-expanded="false">
-        <span class="eyebrow">Upcoming</span>
+        <svg class="line-icon" aria-hidden="true"><use href="#i-plan"/></svg>
         <span class="anniv-title">纪念日</span>
         <span class="anniv-next" id="annivNext"></span>
         <span class="chev">展开全部</span>
@@ -110,7 +111,7 @@
       <div class="anniv-body"><ul class="anniv-list" id="annivList"></ul></div>
     </section>
 
-    <nav class="nav fade">
+    <nav class="nav fade" id="sections" aria-label="小家目录">
       <a href="#story" class="nav-card"><svg><use href="#i-story" /></svg>我们的故事<small>Our Story</small></a>
       <a href="#moments" class="nav-card"><svg><use href="#i-pen" /></svg>点点滴滴<small>Moments</small></a>
       <a href="#notes" class="nav-card"><svg><use href="#i-quill" /></svg>见字如面<small>Letters</small></a>
@@ -120,6 +121,35 @@
       <a href="#plans" class="nav-card"><svg><use href="#i-plan" /></svg>未来计划<small>Future</small></a>
       <a href="#messages" class="nav-card"><svg><use href="#i-letter" /></svg>留言祝福<small>Wishes</small></a>
     </nav>
+
+    <button class="memory card" type="button" id="memory" hidden>
+      <span class="memory-print"><img id="memoryPhoto" alt="" hidden /><svg class="line-icon" aria-hidden="true"><use href="#i-story"/></svg></span>
+      <span class="memory-body">
+        <span class="memory-label"><strong id="memoryLabel"></strong><time id="memoryDate"></time></span>
+        <span id="memoryText"></span>
+      </span>
+      <span class="memory-link">回到那天 <span aria-hidden="true">→</span></span>
+    </button>
+
+    <div class="gifts" id="gifts">
+      <section class="bday-card card" id="bdayCard" hidden>
+        <p class="eyebrow">Happy Birthday</p>
+        <h2 id="bdayTitle"></h2>
+        <p id="bdayText"></p>
+        <div class="bday-card-btns">
+          <button type="button" id="bdayLetter">去看我写给你的信</button>
+          <button type="button" id="bdayReplay">打开生日祝福</button>
+        </div>
+      </section>
+      <a class="card trip-card xmas-card" id="xmasCard" href="xmas/index.html" hidden>
+        <svg viewBox="0 0 100 124" aria-hidden="true"><path d="m50 3 3 8 9 1-7 6 2 8-7-5-7 5 2-8-7-6 9-1Z" fill="currentColor"/><path d="M50 22Q39 42 31 44L42 43Q36 56 21 66L36 64Q26 82 11 90Q44 106 89 90L66 67L78 68L57 43L68 46Z M50 96v18M34 115h32 M34 49Q55 56 64 46 M25 71Q47 84 70 63 M17 89Q51 93 75 78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><g fill="#fff1cd"><circle cx="46" cy="47" r="3"/><circle cx="35" cy="75" r="3"/><circle cx="62" cy="69" r="3"/><circle cx="51" cy="88" r="3"/><circle cx="75" cy="92" r="3"/></g></svg>
+        <span class="trip-info">
+          <small>Merry Christmas</small>
+          <b>送宝宝的圣诞树</b>
+          <i>点亮星河 →</i>
+        </span>
+      </a>
+    </div>
 
     <section id="story" class="page fade">
       <h2 class="title"><small>Our Story</small>我们的故事 <em id="storyCount"></em></h2>
@@ -245,6 +275,19 @@
   </main>
 
   <footer id="footer"></footer>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="快捷导航">
+    <a href="#hero"><svg class="line-icon"><use href="#i-home"/></svg>首页</a>
+    <a href="#story"><svg class="line-icon"><use href="#i-story"/></svg>故事</a>
+    <button type="button" id="quickAdd" aria-label="记录这一刻" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+    <a href="#album"><svg class="line-icon"><use href="#i-photo"/></svg>相册</a>
+    <button type="button" id="moreBtn" aria-haspopup="dialog"><svg class="line-icon"><use href="#i-more"/></svg>更多</button>
+  </nav>
+  <dialog id="homeSheet" aria-labelledby="sheetHeading">
+    <div class="sheet-heading"><h2 id="sheetHeading"></h2><button type="button" id="closeSheet" aria-label="关闭">×</button></div>
+    <div id="sheetLinks"></div>
+    <div id="sheetTools"></div>
+  </dialog>
 
   <div class="edit-bar" id="editBar">
     <button id="installBtn" hidden>添加到桌面</button>
